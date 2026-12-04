@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClassSync — Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+
+  <!-- 1. TOP BAR (Floating Header) -->
+  <header class="topbar">
+    <a href="#" class="brand" onclick="switchView('dashboard', document.getElementById('nav-dashboard'))">
+      <img src="Image/ClassSync Education Sync Logo.webp" alt="ClassSync Logo" class="brand-logo-img">
+    </a>
+
+    <div class="user-profile">
+      <div class="user-info">
+        <div class="user-name" id="topUserName">Teacher</div>
+        <div class="user-id" id="topUserId">FAC - 00412</div>
+      </div>
+      
+      <img src="https://ui-avatars.com/api/?name=Maria+Santos&background=f60000&color=ffffff" alt="Profile" class="user-avatar" id="topUserAvatar">
+      
+      <div class="menu-box">
+        <button class="dots-btn" onclick="toggleDropdown()">⋮</button>
+        <div class="dropdown-menu" id="dropdownMenu">
+          <a href="#">Profile</a>
+          <a href="#" onclick="switchView('settings', document.getElementById('nav-settings')); toggleDropdown();">Account Settings</a>
+          <hr>
+          <a href="Login.html" class="logout" onclick="localStorage.removeItem('classsync-current-account')">Log Out</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. FLOATING SIDE MENU -->
+  <nav class="sidebar" id="sidebar">
+    <button type="button" class="toggle-btn" id="sidebarToggleBtn" onclick="toggleSidebar()" title="Expand / Collapse Menu">
+      <span class="toggle-icon">☰</span>
+      <span class="label toggle-title">Menu</span>
+    </button>
+
+    <ul class="nav-list">
+      <li>
+        <a href="#" id="nav-dashboard" class="active" onclick="switchView('dashboard', this)">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+          </span>
+          <span class="label">Dashboard</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" id="nav-schedule" onclick="switchView('schedule', this)">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </span>
+          <span class="label">Class Schedule</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" id="nav-due" onclick="switchView('due', this)">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4"></path>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+          </span>
+          <span class="label">Due</span>
+          <span class="due-badge" id="sidebarDueBadge">0</span>
+        </a>
+      </li>
+
+      <hr class="sidebar-divider">
+
+      <li>
+        <a href="#" id="nav-classes" onclick="switchView('classes', this); backToClassGrid();">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+            </svg>
+          </span>
+          <span class="label">Classes</span>
+        </a>
+        <ul class="enrolled-list" id="sidebarEnrolledList"></ul>
+      </li>
+
+      <hr class="sidebar-divider">
+
+      <li>
+        <a href="#" id="nav-performance" onclick="switchView('performance', this)">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+          </span>
+          <span class="label">Performance Tracker</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" id="nav-chatroom" onclick="switchView('chatroom', this)">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </span>
+          <span class="label">Chatroom</span>
+          <span class="due-badge" id="sidebarChatBadge">0</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" id="nav-attendance" onclick="switchView('attendance', this)">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <polyline points="9 15 11 17 15 13"></polyline>
+            </svg>
+          </span>
+          <span class="label">Attendance</span>
+        </a>
+      </li>
+
+      <li id="adminNavItem" class="hidden">
+        <a href="#" id="nav-admin" onclick="switchView('admin', this)">
+          <span class="icon">⚙</span><span class="label">Admin Console</span>
+        </a>
+      </li>
+      <li>
+        <a href="#" id="nav-settings" onclick="switchView('settings', this)">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </span>
+          <span class="label">Settings</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- 3. MAIN PAGE CONTENT -->
+  <main class="main-content">
+
+    <!-- VIEW 1: DASHBOARD -->
+    <section id="view-dashboard" class="page-view active">
+      <div class="welcome-card">
+        <div>
+          <h1 id="welcomeHeading">Hello! Welcome Back, Prof. Santos!</h1>
+          <p>Welcome to your academic workspace. <strong id="dashDueCountText">0 pending tasks</strong>.</p>
+        </div>
+        <div class="quick-actions">
+          <button class="red-btn" id="dashDueBtn" onclick="switchView('due', document.getElementById('nav-due'))">View Due (0)</button>
+        </div>
+      </div>
+
+      <div class="section-header-row">
+        <h2>My Classes</h2>
+        <a href="#" class="see-all-link" onclick="switchView('classes', document.getElementById('nav-classes')); backToClassGrid();">See all classes →</a>
+      </div>
+
+      <div class="classroom-grid" id="dashboardClassGrid"></div>
+
+      <div class="floating-panel" style="margin-top: 20px;">
+        <div class="widget-header">
+          <div>
+            <h3>Performance Tracker</h3>
+            <p class="widget-sub">Overall Average: <strong style="color: var(--text-muted);">No grades recorded</strong></p>
+          </div>
+          <a href="#" class="see-all-link" onclick="switchView('performance', document.getElementById('nav-performance'))">Full Report →</a>
+        </div>
+
+        <div class="mini-grades-grid" id="dashboardStudentGrades"><p class="perf-empty">No grades recorded yet.</p></div>
+      </div>
+      <div id="dashboardTeacherPerformance" class="floating-panel hidden">
+        <div class="widget-header">
+          <div><h3>Top Performing Students</h3><p class="widget-sub">Based on recorded student averages</p></div>
+          <a href="#" class="see-all-link" onclick="switchView('performance', document.getElementById('nav-performance')); return false;">View Ranking →</a>
+        </div>
+        <div id="dashboardTopStudents" class="dashboard-top-students">
+          <p class="perf-empty">No student grades have been added yet.</p>
+        </div>
+      </div>
+
+      <div class="dashboard-bottom-grid">
+        <div class="floating-panel chat-alert-card">
+          <div class="widget-header">
+            <h3>💬 School Messenger</h3>
+            <span class="live-pill">Academic Only</span>
+          </div>
+
+          <div class="chat-notif-list"><p class="perf-empty">No messages yet. Start a conversation in School Messenger.</p></div>
+
+          <button class="outline-red-btn" onclick="switchView('chatroom', document.getElementById('nav-chatroom'))">
+            Open School Messenger
+          </button>
+        </div>
+
+        <div class="floating-panel">
+          <div class="widget-header">
+            <h3>📋 Due Soon</h3>
+            <a href="#" class="see-all-link" onclick="switchView('due', document.getElementById('nav-due'))">View All</a>
+          </div>
+
+          <div class="mini-due-list" id="dashboardDueSoonList"></div>
+        </div>
+
+        <div class="floating-panel">
+          <div class="widget-header">
+            <h3>📅 Today's Schedule</h3>
+            <a href="#" class="see-all-link" onclick="switchView('schedule', document.getElementById('nav-schedule'))">Full Week</a>
+          </div>
+
+          <div class="mini-sched-list"><p class="perf-empty">No schedule entries yet.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: GOOGLE CLASSROOM-STYLE CLASSES PAGE -->
+    <section id="view-classes" class="page-view">
+
+      <!-- A. ALL CLASSES GRID VIEW -->
+      <div id="classesOverviewContainer">
+        <div class="welcome-card">
+          <div>
+            <h1>Classes</h1>
+            <p id="classesRoleSubtitle">Create a class to begin posting announcements and activities.</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="red-btn" id="teacherCreateClassBtn" onclick="toggleClassModal(true)">+ Create Class</button>
+            <button type="button" class="red-btn hidden" id="studentJoinClassBtn" onclick="toggleJoinClassModal(true)">+ Join Class</button>
+          </div>
+        </div>
+
+        <!-- Create Class Form Panel (Teacher) -->
+        <div id="createClassPanel" class="floating-panel hidden" style="border-left: 4px solid var(--brand-red);">
+          <div class="widget-header">
+            <h3>Create New Class</h3>
+            <button type="button" class="dots-btn" onclick="toggleClassModal(false)">✕</button>
+          </div>
+          <form onsubmit="handleCreateNewClass(event)" class="gclass-form-grid">
+            <div class="qr-form-group">
+              <label>Class Name (Required)</label>
+              <input type="text" id="newClassName" class="qr-select" maxlength="60" oninput="updateCharCount(this,'classNameCount',60)" placeholder="e.g., CS 302 — Operating Systems" required>
+              <small class="char-counter" id="classNameCount">0 / 60</small>
+            </div>
+            <div class="qr-form-group">
+              <label>Section</label>
+              <input type="text" id="newClassSection" class="qr-select" maxlength="30" placeholder="e.g., BSCS 2-A" required>
+            </div>
+            <div class="qr-form-group">
+              <label>Room / Subject Code</label>
+              <input type="text" id="newClassRoom" class="qr-select" maxlength="30" placeholder="e.g., Room 305">
+            </div>
+            <div class="qr-form-group">
+              <label>Banner Theme Color</label>
+              <select id="newClassColor" class="qr-select">
+                <option value="linear-gradient(135deg, #f60000, #990000)">Crimson Red</option>
+                <option value="linear-gradient(135deg, #1a73e8, #124a96)">Royal Blue</option>
+                <option value="linear-gradient(135deg, #188038, #0d5223)">Emerald Green</option>
+                <option value="linear-gradient(135deg, #e37400, #9c4f00)">Amber Orange</option>
+              </select>
+            </div>
+            <div style="grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 10px;">
+              <button type="button" class="outline-red-btn" style="width: auto; padding: 9px 18px;" onclick="toggleClassModal(false)">Cancel</button>
+              <button type="submit" class="red-btn">Create Class</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Join Class Form Panel (Student) -->
+        <div id="joinClassPanel" class="floating-panel hidden" style="border-left: 4px solid var(--brand-red);">
+          <div class="widget-header">
+            <h3>Join a Class</h3>
+            <button type="button" class="dots-btn" onclick="toggleJoinClassModal(false)">✕</button>
+          </div>
+          <form onsubmit="handleStudentJoinClass(event)" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+            <input type="text" id="studentClassCodeInput" class="qr-select" style="max-width: 280px;" placeholder="Enter 6-character Class Code" required>
+            <button type="submit" class="red-btn">Join Class</button>
+            <span id="studentClassJoinStatus" style="font-size: 13px; font-weight: 600;"></span>
+          </form>
+        </div>
+
+        <div class="classroom-grid" id="fullClassesGrid"></div>
+      </div>
+
+      <!-- B. SINGLE CLASSROOM DETAIL VIEW (GOOGLE CLASSROOM STREAM / CLASSWORK / PEOPLE) -->
+      <div id="classroomDetailContainer" class="hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+          <button type="button" class="dots-btn" style="width: auto; padding: 0 14px; font-size: 13px; font-weight: 600; gap: 6px;" onclick="backToClassGrid()">
+            ← Back to All Classes
+          </button>
+        </div>
+
+        <!-- Classroom Hero Banner -->
+        <div class="gclass-hero-banner" id="detailClassBanner">
+          <div>
+            <h1 id="detailClassTitle">Class details</h1>
+            <p id="detailClassSection">Select a class to view its details.</p>
+          </div>
+          <div class="gclass-code-pill" id="detailCodePill">
+            <span>Class Code</span>
+            <strong id="detailClassCode">CLS201</strong>
+          </div>
+        </div>
+
+        <!-- Google Classroom Tabs (Stream / Classwork / People) -->
+        <div class="gclass-nav-tabs">
+          <button type="button" class="gclass-tab active" id="tabBtn-stream" onclick="switchClassroomTab('stream')">Stream</button>
+          <button type="button" class="gclass-tab" id="tabBtn-classwork" onclick="switchClassroomTab('classwork')">Classwork</button>
+          <button type="button" class="gclass-tab" id="tabBtn-people" onclick="switchClassroomTab('people')">People</button>
+        </div>
+
+        <!-- TAB 1: STREAM (ANNOUNCEMENTS) -->
+        <div id="classTab-stream" class="gclass-tab-body">
+          <div class="gclass-stream-layout">
+            <!-- Left Sidebar Box: Class Code (Teacher Only) & Upcoming -->
+            <div class="gclass-stream-side">
+              <div class="floating-panel" id="sideCodeCard" style="padding: 16px;">
+                <small style="color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Class Code</small>
+                <div style="font-size: 22px; font-weight: 800; color: var(--brand-red); margin-top: 4px; letter-spacing: 1px;" id="sideClassCode">CLS201</div>
+              </div>
+
+              <div class="floating-panel" style="padding: 16px;">
+                <h4 style="font-size: 14px; margin-bottom: 10px;">Upcoming</h4>
+                <div id="detailUpcomingBox" style="font-size: 13px; color: var(--text-muted);">No work due soon</div>
+                <a href="#" class="see-all-link" style="display: inline-block; margin-top: 12px;" onclick="switchClassroomTab('classwork')">View all classwork →</a>
+              </div>
+            </div>
+
+            <!-- Right Feed: Announcement Composer + Stream Posts -->
+            <div class="gclass-stream-main">
+              <!-- Teacher Announcement Composer -->
+              <div class="floating-panel" id="teacherAnnouncementBox">
+                <h4 style="font-size: 14px; margin-bottom: 10px;">📢 Announce something to your class</h4>
+                <form onsubmit="postClassAnnouncement(event)">
+                  <textarea id="announcementTextInput" class="gclass-textarea" rows="3" placeholder="Share an announcement, reminder, or class update with your students..." required></textarea>
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; flex-wrap: wrap; gap: 8px;">
+                    <input type="text" id="announcementAttachInput" class="qr-select" style="max-width: 280px; font-size: 12px; padding: 7px 10px;" placeholder="Optional link or file title (e.g., Week5_Slides.pdf)">
+                    <button type="submit" class="red-btn">Post Announcement</button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Feed Items -->
+              <div id="classStreamFeed"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: CLASSWORK (ACTIVITIES, QUIZZES, MATERIALS) -->
+        <div id="classTab-classwork" class="gclass-tab-body hidden">
+          <!-- Teacher Create Activity Button & Form -->
+          <div id="teacherClassworkControls" style="margin-bottom: 16px;">
+            <button type="button" class="red-btn" onclick="toggleActivityCreator()">+ Create Activity / Assignment</button>
+
+            <div id="activityCreatorPanel" class="floating-panel hidden" style="margin-top: 14px; border-left: 4px solid var(--brand-red);">
+              <div class="widget-header">
+                <h3>Assign New Activity / Classwork</h3>
+                <button type="button" class="dots-btn" onclick="toggleActivityCreator()">✕</button>
+              </div>
+              <form onsubmit="postClassActivity(event)" class="gclass-form-grid">
+                <div class="qr-form-group">
+                  <label>Activity Type</label>
+                  <select id="actType" class="qr-select">
+                    <option value="Activity">📋 Activity / Lab</option>
+                    <option value="Assignment">📝 Assignment</option>
+                    <option value="Quiz">❓ Quiz</option>
+                    <option value="Material">📚 Lecture Material</option>
+                  </select>
+                </div>
+                <div class="qr-form-group">
+                  <label>Title (Required)</label>
+                  <input type="text" id="actTitle" class="qr-select" placeholder="e.g., Lab 5: AVL Tree Rotation" required>
+                </div>
+                <div class="qr-form-group" style="grid-column: 1 / -1;">
+                  <label>Instructions</label>
+                  <textarea id="actInstructions" class="gclass-textarea" rows="3" placeholder="Provide instructions, rubric, or submission format for students..." required></textarea>
+                </div>
+                <div class="qr-form-group">
+                  <label>Points</label>
+                  <input type="number" id="actPoints" class="qr-select" value="100" min="0" max="1000">
+                </div>
+                <div class="qr-form-group">
+                  <label>Due Date & Time</label>
+                  <input type="datetime-local" id="actDueDate" class="qr-select" required>
+                </div>
+                <div style="grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 10px;">
+                  <button type="button" class="outline-red-btn" style="width: auto; padding: 9px 18px;" onclick="toggleActivityCreator()">Cancel</button>
+                  <button type="submit" class="red-btn">Assign Activity</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div id="classworkListContainer"></div>
+        </div>
+
+        <!-- TAB 3: PEOPLE -->
+        <div id="classTab-people" class="gclass-tab-body hidden">
+          <div class="floating-panel">
+            <h3 style="color: var(--brand-red); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 14px;">Teachers</h3>
+            <div id="classPeopleTeachers"></div>
+
+            <h3 style="color: var(--brand-red); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin: 24px 0 14px;">Classmates</h3>
+            <div id="classPeopleStudents"></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- VIEW 3: DUE -->
+    <section id="view-due" class="page-view">
+      <div class="floating-panel">
+        <div class="due-tabs">
+          <button class="due-tab active" id="dueTabAssigned" onclick="filterTasks('assigned', this)">Assigned (0)</button>
+          <button class="due-tab" id="dueTabMissing" onclick="filterTasks('missing', this)">Missing (0)</button>
+          <button class="due-tab" id="dueTabDone" onclick="filterTasks('done', this)">Done (0)</button>
+        </div>
+
+        <div class="task-list" id="dueTaskList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: PERFORMANCE TRACKER (PER-SUBJECT BREAKDOWN) -->
+    <section id="view-performance" class="page-view">
+      <div class="welcome-card">
+        <div>
+          <h1>Performance Tracker</h1>
+          <p>View your teacher-updated scores for activities, performance tasks, quizzes, exams, projects, and attendance.</p>
+        </div>
+        <div class="perf-overall-badge">
+          <span>Overall GWA</span>
+          <strong>—</strong>
+        </div>
+      </div>
+
+
+      <!-- TEACHER PERFORMANCE VIEW -->
+      <div id="teacherPerformanceView">
+        <div class="floating-panel">
+          <div class="widget-header">
+            <div>
+              <h3>Update Student Performance</h3>
+              <p class="widget-sub">Add or edit a student’s recorded performance after hands-on activities.</p>
+            </div>
+            <span class="live-pill">Teacher Portal</span>
+          </div>
+          <form class="perf-add-form perf-score-form" onsubmit="addPerformanceRecord(event)">
+            <input id="perfStudentName" class="qr-select" placeholder="Student name" required>
+            <input id="perfStudentSection" class="qr-select" placeholder="Section (e.g. BSCS 2-A)" required>
+            <input id="perfStudentSubject" class="qr-select" placeholder="Subject / course name" required>
+            <div class="perf-input-group"><label for="perfActivityCount">Activities completed / total</label><div class="perf-input-pair"><input id="perfActivityCount" class="qr-select" type="number" min="0" placeholder="Completed" required><input id="perfActivityTotal" class="qr-select" type="number" min="0" placeholder="Total" required></div></div>
+            <div class="perf-input-group"><label for="perfActivityScore">Activity score / max score</label><div class="perf-input-pair"><input id="perfActivityScore" class="qr-select" type="number" min="0" step="0.01" placeholder="Score" required><input id="perfActivityMax" class="qr-select" type="number" min="0.01" step="0.01" placeholder="Max score" required></div></div>
+            <div class="perf-input-group"><label for="perfPerformanceScore">Performance task score / max</label><div class="perf-input-pair"><input id="perfPerformanceScore" class="qr-select" type="number" min="0" step="0.01" placeholder="Score" required><input id="perfPerformanceMax" class="qr-select" type="number" min="0.01" step="0.01" placeholder="Max score" required></div></div>
+            <div class="perf-input-group"><label for="perfQuizScore">Quiz score / max score</label><div class="perf-input-pair"><input id="perfQuizScore" class="qr-select" type="number" min="0" step="0.01" placeholder="Score" required><input id="perfQuizMax" class="qr-select" type="number" min="0.01" step="0.01" placeholder="Max score" required></div></div>
+            <div class="perf-input-group"><label for="perfPrelimScore">Prelim score / max score</label><div class="perf-input-pair"><input id="perfPrelimScore" class="qr-select" type="number" min="0" step="0.01" placeholder="Score" required><input id="perfPrelimMax" class="qr-select" type="number" min="0.01" step="0.01" placeholder="Max score" required></div></div>
+            <div class="perf-input-group"><label for="perfMidtermScore">Midterm score / max score</label><div class="perf-input-pair"><input id="perfMidtermScore" class="qr-select" type="number" min="0" step="0.01" placeholder="Score" required><input id="perfMidtermMax" class="qr-select" type="number" min="0.01" step="0.01" placeholder="Max score" required></div></div>
+            <div class="perf-input-group"><label for="perfFinalScore">Finals score / max score</label><div class="perf-input-pair"><input id="perfFinalScore" class="qr-select" type="number" min="0" step="0.01" placeholder="Score" required><input id="perfFinalMax" class="qr-select" type="number" min="0.01" step="0.01" placeholder="Max score" required></div></div>
+            <div class="perf-input-group"><label for="perfProjectScore">Final project score / max</label><div class="perf-input-pair"><input id="perfProjectScore" class="qr-select" type="number" min="0" step="0.01" placeholder="Score" required><input id="perfProjectMax" class="qr-select" type="number" min="0.01" step="0.01" placeholder="Max score" required></div></div>
+            <div class="perf-input-group"><label for="perfAttendanceCount">Attendance present / total</label><div class="perf-input-pair"><input id="perfAttendanceCount" class="qr-select" type="number" min="0" placeholder="Present" required><input id="perfAttendanceTotal" class="qr-select" type="number" min="0" placeholder="Total" required></div></div>
+            <div class="perf-form-actions"><button type="submit" class="red-btn" id="perfSaveBtn">+ Save Student Scores</button><button type="button" class="outline-red-btn hidden" id="perfCancelEditBtn" onclick="cancelPerformanceEdit()">Cancel Edit</button></div>
+          </form>
+          <p class="widget-sub perf-data-note">Enter the student's counts and raw scores. The percentage and ranking are calculated automatically. Records are saved in this browser on this device.</p>
+        </div>
+
+        <div class="perf-rank-summary" id="perfRankSummary"></div>
+        <div class="floating-panel">
+          <div class="widget-header">
+            <div>
+              <h3>Class Ranking</h3>
+              <p class="widget-sub">Highest average appears first.</p>
+            </div>
+            <div class="perf-rank-filters">
+               <select id="perfSectionFilter" class="qr-select perf-rank-filter" onchange="renderTeacherRanking()"><option value="All">All Sections</option></select>
+               <select id="perfRankingFilter" class="qr-select perf-rank-filter" onchange="renderTeacherRanking()"><option value="Overall">Overall Ranking</option></select>
+             </div>
+          </div>
+          <div class="att-table-wrap">
+            <table class="att-table">
+              <thead><tr><th>Rank</th><th>Student</th><th>Section</th><th>Subject</th><th>Average</th><th>Action</th></tr></thead>
+              <tbody id="teacherPerformanceRankingBody">
+                <tr><td colspan="6" class="perf-empty">No student performance records yet. Add a student record above.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- STUDENT PERFORMANCE VIEW: PERSONAL SUBJECT BREAKDOWN -->
+      <div id="studentPerformanceView" class="hidden">
+      <div class="perf-subject-tabs" id="perfSubjectTabs"><p class="perf-empty">Your teacher has not recorded any subject scores yet.</p></div>
+
+      <div class="floating-panel" id="perfSubjectHeader">
+        <div class="perf-subj-top">
+          <div>
+            <h2 id="perfSubjTitle">Select a subject</h2>
+            <p class="widget-sub" id="perfSubjProf">Your teacher has not entered scores for this subject yet.</p>
+          </div>
+          <div class="perf-grade-pill">
+            <span id="perfSubjPercent">—</span>
+            <small id="perfSubjEquivalent">1.25 Equivalent</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="perf-metrics-grid" id="perfMetricsGrid"></div>
+
+      <div class="floating-panel" style="margin-top: 18px;">
+        <div class="widget-header">
+          <div>
+            <h3>Itemized Assessment & Exam Scores</h3>
+            <p class="widget-sub" id="perfTableSub">Complete score breakdown for the selected subject</p>
+          </div>
+        </div>
+
+        <div class="att-table-wrap">
+          <table class="att-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Assessment / Exam Title</th>
+                <th>Score</th>
+                <th>Percentage</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="perfItemizedBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: SCHOOL-ONLY MESSENGER (MANUAL GC NAME + AUTO CODE) -->
+    <section id="view-chatroom" class="page-view">
+
+      <!-- Role Switch Bar -->
+      <div class="welcome-card" style="margin-bottom: 14px; padding: 14px 20px;">
+        <div>
+          <h1 id="chatRoleTitle" style="font-size: 18px;">School Messenger — Teacher View</h1>
+          <p id="chatRoleSub">Type a custom Group Chat (GC) name to automatically generate its join code.</p>
+        </div>
+      </div>
+
+      <div class="floating-panel messenger-shell" id="messengerShell">
+
+        <!-- Left Pane: Conversations & Role Action Box -->
+        <aside class="msgr-sidebar">
+          <div class="msgr-sidebar-top">
+            <h2>School Chats</h2>
+            <span class="msgr-active-count" id="msgrRoleBadge">Teacher</span>
+          </div>
+
+          <!-- TEACHER ONLY: Manual GC Name + Auto-Generated Join Code -->
+          <div id="teacherCodeCreatorBox" class="msgr-role-action-box">
+            <label for="chatCreateGcName">Create Group Chat (GC)</label>
+            <div class="msgr-code-form-row">
+              <input
+                type="text"
+                id="chatCreateGcName"
+                placeholder="Enter GC name (e.g., CS 201 Group A)"
+                maxlength="45" oninput="updateCharCount(this,'chatNameCount',45)"
+              >
+              <button type="button" class="red-btn" onclick="createClassChatCode()">Request Approval</button>
+            </div>
+            <div id="generatedChatCodeBanner" class="msgr-generated-code hidden">
+              <span>GC Code: <strong id="displayChatJoinCode">------</strong></span>
+              <button type="button" onclick="copyChatCode()" title="Copy Code">📋</button>
+            </div>
+          </div>
+          <small class="char-counter" id="chatNameCount">0 / 45</small>
+
+          <!-- STUDENT ONLY: Enter Code to Join GC -->
+          <div id="studentCodeJoinBox" class="msgr-role-action-box hidden">
+            <label>Join Group Chat via Code</label>
+            <div class="msgr-code-form-row">
+              <input type="text" id="studentJoinCodeInput" placeholder="Enter GC code (e.g. MTH104)" maxlength="8">
+              <button type="button" class="red-btn" onclick="studentJoinWithCode()">Join</button>
+            </div>
+            <small id="studentJoinFeedback" class="msgr-join-msg"></small>
+          </div>
+
+          <!-- Search Chats -->
+          <div class="msgr-search-wrap">
+            <span class="msgr-search-icon">🔍</span>
+            <input type="text" id="msgrSearchInput" placeholder="Search school chats..." oninput="filterMessengerThreads(this.value)">
+          </div>
+
+          <!-- Allowed Contacts Strip (Role Filtered) -->
+          <div class="msgr-active-strip" id="msgrAllowedStrip"></div>
+
+          <!-- Filtered Conversations List -->
+          <div class="msgr-thread-list" id="msgrThreadList"></div>
+        </aside>
+
+        <!-- Center Pane: Active Conversation -->
+        <div class="msgr-chat-pane">
+          <div class="msgr-chat-header">
+            <div class="msgr-header-left">
+              <button type="button" class="msgr-back-btn" onclick="closeMobileThread()">←</button>
+              <div class="msgr-avatar-wrap">
+                <img id="msgrActiveAvatar" src="https://ui-avatars.com/api/?name=CS+201&background=f60000&color=fff" alt="Chat">
+                <span class="msgr-online-dot"></span>
+              </div>
+              <div>
+                <h4 id="msgrActiveName">No conversation selected</h4>
+                <small id="msgrActiveStatus">Create a group chat or join using a code.</small>
+              </div>
+            </div>
+
+            <div class="msgr-header-actions">
+              <span class="locked-badge" id="msgrHeaderPolicyTag">🎓 Academic Only</span>
+              <button type="button" class="msgr-icon-btn" title="Chat Info" onclick="toggleMsgrInfo()">ℹ️</button>
+            </div>
+          </div>
+
+          <!-- Scrollable Messages Feed -->
+          <div class="msgr-messages" id="msgrMessagesFeed"></div>
+
+          <!-- Messenger Bottom Composer -->
+          <form class="msgr-composer" onsubmit="sendMessengerMsg(event)">
+            <button type="button" class="msgr-compose-icon" title="Attach Academic File" onclick="sendQuickAttachment()">📎</button>
+            <div class="msgr-input-box">
+              <input type="text" id="msgrInput" placeholder="Message for school purposes..." autocomplete="off">
+              <button type="button" class="msgr-emoji-btn" title="Insert Emoji" onclick="insertEmoji('📚')">📚</button>
+            </div>
+            <button type="button" class="msgr-like-btn" id="msgrQuickActionBtn" title="Send Thumbs Up" onclick="handleComposerAction()">👍</button>
+          </form>
+        </div>
+
+        <!-- Right Pane: Details -->
+        <aside class="msgr-info-pane hidden" id="msgrInfoPane">
+          <div class="msgr-info-profile">
+            <img id="msgrInfoAvatar" src="https://ui-avatars.com/api/?name=CS+201&background=f60000&color=fff" alt="Profile">
+            <h4 id="msgrInfoName">No conversation selected</h4>
+            <p id="msgrInfoSub">Conversation details will appear here.</p>
+            <div id="msgrInfoCodeWrap" class="msgr-info-code hidden">
+              <span>Group Chat Code</span>
+              <strong id="msgrInfoCode">------</strong>
+              <button type="button" class="outline-red-btn" onclick="copyInfoChatCode()">Copy Code</button>
+            </div>
+          </div>
+          <div class="msgr-info-section">
+            <button type="button" class="outline-red-btn hidden" id="teacherDeleteChatBtn" onclick="teacherDeleteCurrentChat()">Delete Chat</button>
+          </div>
+          <div class="msgr-info-section">
+            <h5>School Chat Rules</h5>
+            <div class="msgr-shared-file">✓ Academic discussions & inquiries only</div>
+            <div class="msgr-shared-file">✓ Students can only PM Subject Teachers</div>
+            <div class="msgr-shared-file">✕ Student-to-student PMs disabled</div>
+          </div>
+          <div class="msgr-info-section">
+            <h5>Shared Class Materials</h5>
+            <div class="msgr-shared-file">📄 Lab_4_BST_Instructions.pdf</div>
+            <div class="msgr-shared-file">📊 Midterm_Reviewer_2026.pptx</div>
+          </div>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- VIEW 6: CLASS SCHEDULE (Timetable Grid) -->
+    <section id="view-schedule" class="page-view">
+      <div class="welcome-card">
+        <div>
+          <h1>Weekly Class Schedule</h1>
+          <p>Your class schedule will appear here when added.</p>
+        </div>
+      </div>
+
+      <div class="floating-panel schedule-panel">
+        <div class="timetable-wrap">
+          <table class="timetable">
+            <thead>
+              <tr>
+                <th class="time-col">Time</th>
+                <th>Monday<span class="th-date">Nov 30</span></th>
+                <th>Tuesday<span class="th-date">Dec 1</span></th>
+                <th>Wednesday<span class="th-date">Dec 2</span></th>
+                <th>Thursday<span class="th-date">Dec 3</span></th>
+                <th>Friday<span class="th-date">Dec 4</span></th>
+                <th>Saturday<span class="th-date">Dec 5</span></th>
+              </tr>
+            </thead>
+            <tbody><tr><td colspan="7" class="empty-slot">No schedule entries yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 7: ATTENDANCE (SEPARATED TEACHER VIEW & STUDENT VIEW) -->
+    <section id="view-attendance" class="page-view">
+      <div class="welcome-card">
+        <div>
+          <h1 id="attPageTitle">Attendance — Teacher Portal</h1>
+          <p id="attPageSub">Generate a one-time QR code and view the live student attendance list.</p>
+        </div>
+      </div>
+
+      <!-- A. TEACHER ATTENDANCE VIEW -->
+      <div id="teacherAttendanceView">
+        <div class="qr-attendance-grid">
+          <div class="floating-panel">
+            <h3 style="margin-bottom: 14px;">Create Attendance QR Code</h3>
+
+            <div class="qr-form-group">
+              <label for="qrSubject">Subject / Class</label>
+              <input id="qrSubject" class="qr-select" placeholder="Enter subject / class name">
+            </div>
+
+            <div class="qr-form-group">
+              <label for="qrSection">Section</label>
+              <input id="qrSection" class="qr-select" placeholder="Enter section" maxlength="40">
+            </div>
+
+            <div class="qr-form-group">
+              <label for="qrDurationInput">Time Limit (Minutes)</label>
+              <input
+                type="number"
+                id="qrDurationInput"
+                class="qr-select"
+                min="1"
+                max="120"
+                value="3"
+                placeholder="Enter minutes (e.g., 3)"
+              >
+            </div>
+
+            <button type="button" class="red-btn" style="width: 100%; margin-top: 6px;" onclick="generateTeacherQR()">
+              Generate One-Time QR Code
+            </button>
+
+            <p class="qr-note">
+              * Enter the duration in minutes (e.g., <strong>2</strong> or <strong>5</strong>). Once time runs out, the QR code expires automatically.
+            </p>
+          </div>
+
+          <div class="floating-panel qr-display-panel">
+            <div id="qrPlaceholder" class="qr-placeholder">
+              <p>Enter a time limit and click <strong>Generate One-Time QR Code</strong> to display your QR code here.</p>
+            </div>
+
+            <div id="qrActiveBox" class="qr-active-box hidden">
+              <div class="qr-status-row">
+                <span id="qrStatusBadge" class="qr-badge active">● ACTIVE QR</span>
+                <span id="qrTimerText" class="qr-timer">03:00</span>
+              </div>
+
+              <div class="qr-code-frame">
+                <div id="qrcode"></div>
+                <div id="qrExpiredOverlay" class="qr-expired-overlay hidden">
+                  <span>EXPIRED</span>
+                </div>
+              </div>
+
+              <div class="qr-meta">
+                <strong id="qrSelectedClass">Select a subject</strong>
+                <small>One-Time QR Active</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="floating-panel" style="margin-top: 18px;">
+          <div class="widget-header attendance-list-header">
+            <div>
+              <h3>Student Attendance List</h3>
+              <p class="widget-sub">Live class check-in records</p>
+            </div>
+            <span class="live-pill" id="teacherPresentCount">0 Present</span>
+          </div>
+          <div class="attendance-filters">
+            <label>Section
+              <select id="attendanceSectionFilter" class="qr-select" onchange="renderAttendance()">
+                <option value="">All Sections</option>
+              </select>
+            </label>
+            <label>Subject
+              <select id="attendanceSubjectFilter" class="qr-select" onchange="renderAttendance()">
+                <option value="">All Subjects</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="att-table-wrap">
+            <table class="att-table">
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Student Name</th>
+                  <th>Section</th>
+                  <th>Subject</th>
+                  <th>Time Scanned</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="teacherStudentTableBody"><tr><td colspan="6" class="perf-empty">No attendance records yet. Records will appear after students scan the QR code.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- B. STUDENT ATTENDANCE VIEW -->
+      <div id="studentAttendanceView" class="hidden">
+        <div class="floating-panel student-scan-panel">
+          <div class="scan-header">
+            <div>
+              <h3>Scan Attendance QR Code</h3>
+              <p class="widget-sub">Open your camera to scan your teacher's one-time QR code.</p>
+            </div>
+            <button type="button" class="red-btn" id="toggleCameraBtn" onclick="toggleStudentCamera()">
+              📷 Open Camera to Scan
+            </button>
+          </div>
+
+          <div id="cameraWrapper" class="camera-wrapper hidden">
+            <div id="qr-reader"></div>
+            <button type="button" class="outline-red-btn" style="max-width: 240px; margin-top: 10px;" onclick="stopStudentCamera()">
+              Close Camera
+            </button>
+          </div>
+
+          <p id="scanFeedbackMsg" class="scan-feedback hidden"></p>
+        </div>
+
+        <div class="floating-panel">
+          <div class="widget-header">
+            <div>
+              <h3>My Attendance Record</h3>
+              <p class="widget-sub">Locked record — students cannot edit or modify these entries.</p>
+            </div>
+            <span class="locked-badge">🔒 View Only</span>
+          </div>
+
+          <div class="att-table-wrap">
+            <table class="att-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Subject</th>
+                  <th>Time In</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="studentHistoryBody"><tr><td colspan="4" class="perf-empty">No attendance history yet.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 8: ACCOUNT SETTINGS -->
+    <section id="view-settings" class="page-view">
+      <div class="floating-panel">
+        <h1 style="font-size: 22px; margin-bottom: 6px;">Account Settings</h1>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 22px;">Manage your ClassSync profile and appearance preferences.</p>
+
+        <div class="setting-row">
+          <div>
+            <h4>Display Name</h4>
+            <p>Used to identify your account and match student performance records.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="accountDisplayName" class="qr-select" type="text" placeholder="Enter your name" style="max-width:260px;">
+            <button type="button" class="red-btn" style="width:auto;" onclick="saveAccountProfile()">Save Name</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <h4>Change Password</h4>
+            <p>Update the password used to sign in to this account.</p>
+          </div>
+          <div class="account-password-form">
+            <input id="currentAccountPassword" class="qr-select" type="password" placeholder="Current password" autocomplete="current-password">
+            <input id="newAccountPassword" class="qr-select" type="password" placeholder="New password (8+ characters)" minlength="8" autocomplete="new-password">
+            <input id="confirmAccountPassword" class="qr-select" type="password" placeholder="Confirm new password" minlength="8" autocomplete="new-password">
+            <button type="button" class="red-btn" style="width:auto;" onclick="changeAccountPassword()">Change Password</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <h4>Appearance Theme</h4>
+            <p id="themeStatusText">Currently using Dark Mode</p>
+          </div>
+          <div class="theme-switch-group">
+            <button class="mode-btn active" id="btnDark" onclick="setTheme('dark')">Dark</button>
+            <button class="mode-btn" id="btnLight" onclick="setTheme('light')">Light</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-admin" class="page-view">
+      <div class="welcome-card"><div><h1>Admin Dashboard</h1><p>Manage accounts, review teacher requests, and recover deleted items.</p></div></div>
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="showAdminTab('accounts',this)">Accounts</button>
+        <button class="admin-tab" onclick="showAdminTab('approvals',this)">Pending Approvals <span id="adminPendingCount">0</span></button>
+        <button class="admin-tab" onclick="showAdminTab('content',this)">Manage Classes & Chats</button>
+        <button class="admin-tab" onclick="showAdminTab('trash',this)">Recycle Bin</button>
+        <button class="admin-tab" onclick="showAdminTab('settings',this)">Account Settings</button>
+      </div>
+      <div id="adminTab-accounts" class="admin-tab-panel">
+        <div class="floating-panel"><h3>Register Account</h3>
+          <form class="admin-account-form" onsubmit="adminCreateAccount(event)">
+            <input id="adminNewName" class="qr-select" placeholder="Full name" maxlength="60" required>
+            <input id="adminNewId" class="qr-select" placeholder="Student / Teacher ID" maxlength="30" required>
+            <input id="adminNewPassword" class="qr-select" type="password" placeholder="Temporary password" minlength="8" maxlength="72" required>
+            <select id="adminNewRole" class="qr-select"><option value="student">Student</option><option value="teacher">Teacher</option></select>
+            <input id="adminNewSection" class="qr-select" placeholder="Section (students only)" maxlength="30">
+            <button class="red-btn" type="submit">Register Account</button>
+          </form>
+        </div>
+        <div class="floating-panel"><div class="widget-header"><h3>Manage Accounts</h3><input id="adminAccountSearch" class="qr-select" placeholder="Search name, ID, or role..." oninput="renderAdminAccounts()"></div>
+          <div class="att-table-wrap"><table class="att-table"><thead><tr><th>Name</th><th>ID</th><th>Role</th><th>Section</th><th>Status</th><th>Actions</th></tr></thead><tbody id="adminAccountsBody"></tbody></table></div>
+        </div>
+      </div>
+      <div id="adminTab-approvals" class="admin-tab-panel hidden"><div class="floating-panel"><h3>Classroom & Chatroom Requests</h3>
+        <div class="att-table-wrap"><table class="att-table"><thead><tr><th>Type</th><th>Name</th><th>Section / Owner</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminApprovalsBody"></tbody></table></div>
+      </div></div>
+      <div id="adminTab-content" class="admin-tab-panel hidden"><div class="floating-panel"><h3>Manage Classes and Chats</h3><p class="widget-sub">Choose which content you want to manage.</p>
+        <div class="admin-content-filters">
+          <button type="button" class="admin-tab active" id="adminContentAllBtn" onclick="setAdminContentFilter('all',this)">All</button>
+          <button type="button" class="admin-tab" id="adminContentClassesBtn" onclick="setAdminContentFilter('classroom',this)">Classes</button>
+          <button type="button" class="admin-tab" id="adminContentChatsBtn" onclick="setAdminContentFilter('chatroom',this)">Chats</button>
+        </div>
+        <div class="att-table-wrap"><table class="att-table"><thead><tr><th>Type</th><th>Name</th><th>Owner</th><th>Action</th></tr></thead><tbody id="adminContentBody"></tbody></table></div>
+      </div></div>
+      <div id="adminTab-trash" class="admin-tab-panel hidden"><div class="floating-panel"><h3>Recycle Bin</h3><p class="widget-sub">Restore deleted classrooms and chatrooms or permanently remove them.</p>
+        <div class="att-table-wrap"><table class="att-table"><thead><tr><th>Type</th><th>Name</th><th>Deleted</th><th>Action</th></tr></thead><tbody id="adminTrashBody"></tbody></table></div>
+      </div></div>
+      <div id="adminTab-settings" class="admin-tab-panel hidden">
+        <div class="floating-panel">
+          <h3>Administrator Account Settings</h3>
+          <p class="widget-sub">These preferences belong only to the administrator account.</p>
+          <div class="setting-row">
+            <div><h4>Administrator Display Name</h4><p>Update the name shown in the administrator dashboard.</p></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="adminDisplayName" class="qr-select" type="text" placeholder="Administrator name" style="max-width:260px;">
+              <button type="button" class="red-btn" style="width:auto;" onclick="saveAdminProfile()">Save Name</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><h4>Administrator Appearance</h4><p id="adminThemeStatusText">Theme preference</p></div>
+            <div class="theme-switch-group">
+              <button class="mode-btn" id="adminBtnDark" onclick="setAdminTheme('dark')">Dark</button>
+              <button class="mode-btn" id="adminBtnLight" onclick="setAdminTheme('light')">Light</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="home.js"></script>
+
+</body>
+</html>
